@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday | A Special Journey</title>
+    
+    <!-- Fonts & Libraries -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --accent: #d4af37; /* Elegant Gold */
+            --text: #ffffff;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --gradient: linear-gradient(135deg, #e91e63, #9c27b0);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.1s ease;
+        }
+
+        /* 1. Intro Section */
+        #intro {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: 700;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .unlock-btn {
+            margin-top: 2rem;
+            padding: 15px 40px;
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            font-size: 1rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+        }
+
+        .unlock-btn:hover {
+            background: var(--accent);
+            color: var(--bg);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+        }
+
+        /* 2. Scroll Gallery */
+        .section {
+            min-height: 100vh;
+            padding: 100px 10%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 600px;
+            transform: translateX(-50px);
+            opacity: 0;
+        }
+
+        .floating-img {
+            width: 400px;
+            height: 500px;
+            border-radius: 24px;
+            object-fit: cover;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transform: translateX(50px);
+            opacity: 0;
+        }
+
+        /* 3. The Big Message */
+        #message-reveal {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a0c 100%);
+        }
+
+        .letter {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            text-align: center;
+            max-width: 80%;
+            line-height: 1.4;
+            font-style: italic;
+        }
+
+        /* 4. Interactive Cake */
+        #cake-section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cake {
+            position: relative;
+            width: 200px;
+            height: 150px;
+            background: #4d2c19;
+            border-radius: 10px 10px 0 0;
+            box-shadow: inset 0 -10px 0 rgba(0,0,0,0.1);
+        }
+
+        .candle {
+            width: 10px;
+            height: 40px;
+            background: var(--accent);
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .flame {
+            width: 15px;
+            height: 25px;
+            background: #ff9800;
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: -25px;
+            left: -2px;
+            animation: flicker 0.1s infinite alternate;
+            cursor: pointer;
+        }
+
+        @keyframes flicker {
+            from { transform: scale(1); opacity: 0.8; }
+            to { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* Audio Control */
+        #audio-control {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .section { flex-direction: column; text-align: center; }
+            .floating-img { width: 300px; height: 350px; margin-top: 2rem; transform: translateX(0); }
+            .glass-card { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+
+    <!-- Background Elements -->
+    <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden;">
+        <div style="position: absolute; width: 40vw; height: 40vw; background: radial-gradient(circle, rgba(212,175,55,0.05) 0%, transparent 70%); top: -10%; left: -10%;"></div>
+        <div style="position: absolute; width: 30vw; height: 30vw; background: radial-gradient(circle, rgba(233,30,99,0.05) 0%, transparent 70%); bottom: -5%; right: -5%;"></div>
+    </div>
+
+    <!-- Intro -->
+    <section id="intro">
+        <h1 class="hero-title">Hey Beautiful.</h1> <!-- CUSTOMIZE ME -->
+        <button class="unlock-btn" onclick="startExperience()">Unlock the Magic</button>
+    </section>
+
+    <!-- Content Sections -->
+    <div id="main-content" style="display: none;">
+        
+        <section class="section">
+            <div class="glass-card">
+                <h2 style="color: var(--accent); margin-bottom: 1rem;">The First Moment</h2>
+                <p>Since the day we met, you've added colors to my life I didn't know existed. Your laugh is my favorite symphony, and your presence is my peace.</p>
+            </div>
+            <!-- Swap this URL for your own photo -->
+            <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=800&q=80" class="floating-img" alt="Memory 1">
+        </section>
+
+        <section class="section" style="flex-direction: row-reverse;">
+            <div class="glass-card">
+                <h2 style="color: var(--accent); margin-bottom: 1rem;">Your Radiance</h2>
+                <p>It’s not just about how beautiful you are on the outside, but the light you carry within. You make the world better just by being in it.</p>
+            </div>
+            <img src="https://images.unsplash.com/photo-1516589174184-c68d8e21e27d?auto=format&fit=crop&w=800&q=80" class="floating-img" alt="Memory 2">
+        </section>
+
+        <section id="message-reveal">
+            <div class="letter">
+                "In a world full of temporary things, you are a feeling I want to keep forever. Happy Birthday, [Name]!" <!-- CUSTOMIZE ME -->
+            </div>
+        </section>
+
+        <section id="cake-section">
+            <h2 style="margin-bottom: 50px; font-family: 'Playfair Display';">Make a Wish...</h2>
+            <div class="cake">
+                <div class="candle">
+                    <div class="flame" id="flame" onclick="blowCandle()"></div>
+                </div>
+            </div>
+            <p id="wish-text" style="margin-top: 30px; opacity: 0; color: var(--accent);">Your wish has been sent to the universe. ✨</p>
+        </section>
+    </div>
+
+    <div id="audio-control" onclick="toggleMusic()">
+        <span id="music-icon">🎵</span>
+    </div>
+
+    <!-- Audio Element (Optional - add a link to a romantic MP3) -->
+    <audio id="bg-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Custom Cursor Movement
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.1
+            });
+        });
+
+        // Intro Animations
+        window.onload = () => {
+            gsap.to(".hero-title", { opacity: 1, y: 0, duration: 1.5, ease: "power4.out" });
+            gsap.to(".unlock-btn", { opacity: 1, duration: 1, delay: 1 });
+        };
+
+        function startExperience() {
+            // Hide intro
+            gsap.to("#intro", {
+                opacity: 0,
+                duration: 1,
+                onComplete: () => {
+                    document.getElementById('intro').style.display = 'none';
+                    document.getElementById('main-content').style.display = 'block';
+                    initScrollAnimations();
+                    // Play music if desired
+                    // toggleMusic(); 
+                }
+            });
+        }
+
+        function initScrollAnimations() {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Animate cards on scroll
+            gsap.utils.toArray(".glass-card").forEach(card => {
+                gsap.to(card, {
+                    scrollTrigger: {
+                        trigger: card,
+                        start: "top 80%",
+                    },
+                    opacity: 1,
+                    x: 0,
+                    duration: 1.2,
+                    ease: "power3.out"
+                });
+            });
+
+            // Animate images on scroll
+            gsap.utils.toArray(".floating-img").forEach(img => {
+                gsap.to(img, {
+                    scrollTrigger: {
+                        trigger: img,
+                        start: "top 70%",
+                    },
+                    opacity: 1,
+                    x: 0,
+                    duration: 1.5,
+                    ease: "power2.out"
+                });
+            });
+
+            // Letter reveal effect
+            gsap.from(".letter", {
+                scrollTrigger: {
+                    trigger: ".letter",
+                    start: "top 70%",
+                },
+                opacity: 0,
+                scale: 0.9,
+                duration: 2,
+                filter: "blur(10px)"
+            });
+        }
+
+        function blowCandle() {
+            const flame = document.getElementById('flame');
+            flame.style.display = 'none';
+            
+            // Birthday Celebration!
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#d4af37', '#ffffff', '#e91e63']
+            });
+
+            gsap.to("#wish-text", { opacity: 1, y: -20, duration: 1 });
+        }
+
+        let isPlaying = false;
+        const music = document.getElementById('bg-music');
+        function toggleMusic() {
+            if (isPlaying) {
+                music.pause();
+                document.getElementById('music-icon').innerText = '🔇';
+            } else {
+                music.play().catch(e => console.log("Audio requires interaction"));
+                document.getElementById('music-icon').innerText = '🎵';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        // Add hover effect to interactive elements to scale cursor
+        const buttons = document.querySelectorAll('button, .flame, #audio-control');
+        buttons.forEach(btn => {
+            btn.addEventListener('mouseenter', () => gsap.to(cursor, { scale: 3 }));
+            btn.addEventListener('mouseleave', () => gsap.to(cursor, { scale: 1 }));
+        });
+    </script>
+</body>
+</html>
